@@ -1,0 +1,91 @@
+<div class="container">
+  <header>
+    <h1>MediDoc Portal</h1>
+    <p>Document Management System</p>
+  </header>
+
+  <div class="upload-section">
+    <h2>Upload Document</h2>
+    <div class="upload-form">
+      <input 
+        type="file" 
+        id="fileInput"
+        accept=".pdf" 
+        (change)="onFileSelected($event)"
+        [disabled]="isUploading"
+      >
+      <button 
+        (click)="uploadDocument()" 
+        [disabled]="!selectedFile || isUploading"
+        class="btn btn-primary"
+      >
+        {{ isUploading ? 'Uploading...' : 'Upload PDF' }}
+      </button>
+    </div>
+    <p class="selected-file" *ngIf="selectedFile">
+      Selected: {{ selectedFile.name }} ({{ (selectedFile.size / 1024).toFixed(2) }} KB)
+    </p>
+  </div>
+
+  <div class="alert alert-success" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+
+  <div class="alert alert-error" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <div class="documents-section">
+    <h2>Documents</h2>
+    
+    <div class="empty-state" *ngIf="documents.length === 0">
+      <p>No documents uploaded yet</p>
+    </div>
+
+    <table *ngIf="documents.length > 0">
+      <thead>
+        <tr>
+          <th>File Name</th>
+          <th>Size</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let doc of documents">
+          <td>{{ doc.fileName }}</td>
+          <td>{{ formatFileSize(doc.fileSizeKB) }}</td>
+          <td class="actions">
+            <button 
+              (click)="downloadDocument(doc.id, doc.fileName)" 
+              class="btn btn-download"
+              title="Download"
+            >
+              Download
+            </button>
+            <button 
+              (click)="deleteDocument(doc.id, doc.fileName)" 
+              class="btn btn-delete"
+              title="Delete"
+            >
+              Delete
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Custom Delete Confirmation Modal -->
+<div class="modal-backdrop" *ngIf="showDeleteModal">
+  <div class="modal">
+    <h3>Delete Document</h3>
+    <p>Are you sure you want to delete <strong>{{ documentNameToDelete }}</strong>?</p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" (click)="closeDeleteModal()">Cancel</button>
+      <button class="btn btn-delete" (click)="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+
